@@ -14,9 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Faithlife.Json" />
-    <PackageReference Include="Faithlife.WebRequests" />
     <PackageReference Include="RabbitMQ.Client" />
+    <PackageReference Include="System.Text.Json" />
     <PackageReference Include="System.Threading.Channels" />
   </ItemGroup>
 

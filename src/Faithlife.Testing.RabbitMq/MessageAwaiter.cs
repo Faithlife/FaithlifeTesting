@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
-using Faithlife.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Faithlife.Testing.RabbitMq
 {
@@ -28,7 +29,7 @@ namespace Faithlife.Testing.RabbitMq
 
 			try
 			{
-				message = JsonUtility.FromJson<TMessage>(messageJson, s_jsonInputSettings);
+				message = JsonSerializer.Deserialize<TMessage>(messageJson, s_jsonOptions);
 			}
 			catch
 			{
@@ -144,8 +145,24 @@ namespace Faithlife.Testing.RabbitMq
 			return $"{milliseconds / hour} hours";
 		}
 
+		// System.Text.Json only reads GUIDs with dashes.
+		private sealed class GuidConverter : JsonConverter<Guid>
+		{
+			public override Guid Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+				Guid.TryParse(reader.GetString(), out var value) ? value : throw new JsonException("Invalid GUID.");
+
+			public override void Write(Utf8JsonWriter writer, Guid value, JsonSerializerOptions options) => writer.WriteStringValue(value);
+		}
+
 		private const int c_messageLimit = 10;
-		private static readonly JsonSettings s_jsonInputSettings = new() { RejectsExtraProperties = false };
+		private static readonly JsonSerializerOptions s_jsonOptions = new(JsonSerializerDefaults.Web)
+		{
+			AllowTrailingCommas = true,
+			Converters = { new GuidConverter(), new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+			IncludeFields = true,
+			ReadCommentHandling = JsonCommentHandling.Skip,
+		};
+
 		private static readonly MethodInfo s_first = typeof(Enumerable).GetMethods(BindingFlags.Static | BindingFlags.Public).Single(m =>
 		{
 			var p = m.GetParameters();

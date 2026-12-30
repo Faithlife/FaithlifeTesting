@@ -2,7 +2,6 @@ using System.Collections;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
-using Faithlife.Utility;
 
 namespace Faithlife.Testing
 {
@@ -391,7 +390,7 @@ namespace Faithlife.Testing
 				return false;
 			}
 
-			expressionText = chain.Select(c => c.Text).Reverse().Join("");
+			expressionText = string.Concat(chain.Select(c => c.Text).Reverse());
 			var name = expressionText;
 
 			while (true)
@@ -426,7 +425,7 @@ namespace Faithlife.Testing
 
 				// Pop the top off our chain to find the source of the `null` value
 				chain.RemoveAt(0);
-				name = chain.Select(c => c.Text).Reverse().Join("");
+				name = string.Concat(chain.Select(c => c.Text).Reverse());
 			}
 		}
 

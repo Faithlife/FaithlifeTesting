@@ -1,10 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
-using Faithlife.Json;
 using Faithlife.Testing.TestFrameworks;
-using Faithlife.Utility;
-using Newtonsoft.Json.Linq;
 
 namespace Faithlife.Testing
 {
@@ -414,7 +411,7 @@ namespace Faithlife.Testing
 			{
 				try
 				{
-					return ToPrettyJson(JsonUtility.ToJToken(obj), 1).Trim();
+					return JsonFormatter.Format(obj);
 				}
 				catch (Exception ex)
 				{
@@ -424,51 +421,6 @@ namespace Faithlife.Testing
 
 			return toString;
 		}
-
-		private static string ToPrettyJson(JToken token, int tabLevel)
-		{
-			var indent = new string('\t', tabLevel);
-			switch (token.Type)
-			{
-				case JTokenType.Array:
-				{
-					var children = token.Children();
-					if (!children.Any())
-						return indent + "[]";
-
-					var childLines = children.Select(c => ToPrettyJson(c, tabLevel + 1)).AsReadOnlyList();
-					var shortJson = '[' + childLines.Select(l => l.Trim()).Join(", ") + ']';
-					if (shortJson.Length + tabLevel * 4 < c_maxJsonLength)
-						return indent + shortJson;
-
-					return indent + "[\n" + childLines.Join(",\n") + '\n' + indent + "]";
-				}
-				case JTokenType.Object:
-				{
-					var children = token.Children<JProperty>();
-					if (!children.Any())
-						return indent + "{}";
-
-					var childLines = children.Select(c => ToPrettyJson(c, tabLevel + 1)).AsReadOnlyList();
-					var shortJson = "{ " + childLines.Select(l => l.Trim()).Join(", ") + " }";
-					if (shortJson.Length + tabLevel * 4 < c_maxJsonLength)
-						return indent + shortJson;
-
-					return indent + "{\n" + childLines.Join(",\n") + '\n' + indent + "}";
-				}
-				case JTokenType.Property:
-				{
-					var prop = token as JProperty;
-					return indent + '"' + prop.Name + "\": " + ToPrettyJson(prop.Value, tabLevel).Trim();
-				}
-				default:
-				{
-					return indent + JsonUtility.ToJson(token);
-				}
-			}
-		}
-
-		private const int c_maxJsonLength = 100;
 
 		private static readonly AsyncLocal<ImmutableStack<(string Name, object Value)>> s_contextStack = new();
 		private static readonly ImmutableStack<(string Name, object Value)> s_emptyContext = ImmutableStack<(string Name, object Value)>.Empty;
