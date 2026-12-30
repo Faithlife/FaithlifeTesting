@@ -1,5 +1,13 @@
 # Release Notes
 
+## 3.0.0
+
+* BREAKING: `Faithlife.Testing` and `Faithlife.Testing.RabbitMq` use `System.Text.Json` and no longer depend on `Faithlife.Json`, `Faithlife.Utility`, or `Newtonsoft.Json`. (`Faithlife.Testing.WebRequests` still depends on them via `Faithlife.WebRequests`.)
+  * `MessageProcessedAwaiter` and `MessagePublishedAwaiter` deserialize messages with `System.Text.Json`. `Newtonsoft.Json` attributes and converters on message types are ignored; `Optional<T>`, `ReadOnlyCollection<T>`, and `JToken` properties are not supported; `object` properties contain `JsonElement`; `null` is not allowed for non-nullable value types; numbers are not converted to strings; and messages must be valid JSON (e.g. property names must be quoted).
+  * `EmptyQueueAwaiter` throws `HttpRequestException` instead of `WebServiceException` when the RabbitMQ management API request fails.
+  * `Newtonsoft.Json` attributes are ignored when displaying values in assertion messages; use `System.Text.Json` attributes instead.
+* Patch: Display objects with non-UTC `DateTime`, empty `Optional<T>`, or unsupported property values in assertion messages, and include fractional seconds.
+
 ## 2.1.8
 
 * Update package README.

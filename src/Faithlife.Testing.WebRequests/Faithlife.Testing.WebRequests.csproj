@@ -17,7 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Faithlife.Json" />
     <PackageReference Include="Faithlife.Reflection" />
     <PackageReference Include="Faithlife.WebRequests" />
   </ItemGroup>

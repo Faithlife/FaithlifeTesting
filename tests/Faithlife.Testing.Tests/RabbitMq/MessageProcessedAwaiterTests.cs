@@ -16,7 +16,7 @@ namespace Faithlife.Testing.Tests.RabbitMq
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			var message = (await messageProcessed).IsTrue(m =>
 				m.Id == 1
@@ -46,7 +46,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 			var setup = GivenSetup(shortTimeout: true);
 
 			if (isPublishedBeforeWaitForMessage == true)
-				setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+				setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 
@@ -59,7 +59,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 				await setup.VerifyConsumerCalls();
 
 				if (isPublishedBeforeWaitForMessage == false)
-					setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+					setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 				await setup.VerifyCalls();
 
@@ -86,7 +86,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 2);
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			await setup.VerifyConsumerCalls(mock => mock.BasicNack(1ul, A<bool>._));
 
@@ -119,7 +119,7 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => Throw());
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			await setup.VerifyConsumerCalls(mock => mock.BasicNack(1ul, A<bool>._));
 
@@ -144,7 +144,7 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			var exception = Assert.ThrowsAsync<InvalidOperationException>(async () => await messageProcessed);
 
@@ -161,10 +161,10 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 			var messagePublished = setup.Awaiter.WaitForMessage(m => m.Id == 3);
 
 			setup.PublishMessages(
-				"{ id: 1, bar: \"baz\" }",
-				"{ id: 2, bar: \"baz\" }",
-				"{ id: 3, bar: \"baz\" }",
-				"{ id: 4, bar: \"baz\" }");
+				"{ \"id\": 1, \"bar\": \"baz\" }",
+				"{ \"id\": 2, \"bar\": \"baz\" }",
+				"{ \"id\": 3, \"bar\": \"baz\" }",
+				"{ \"id\": 4, \"bar\": \"baz\" }");
 
 			(await messagePublished).IsTrue(m => m.Id == 3);
 
@@ -188,10 +188,10 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 			var thirdMessageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 3);
 
 			setup.PublishMessages(
-				"{ id: 1, bar: \"baz\" }",
-				"{ id: 2, bar: \"baz\" }",
-				"{ id: 3, bar: \"baz\" }",
-				"{ id: 4, bar: \"baz\" }");
+				"{ \"id\": 1, \"bar\": \"baz\" }",
+				"{ \"id\": 2, \"bar\": \"baz\" }",
+				"{ \"id\": 3, \"bar\": \"baz\" }",
+				"{ \"id\": 4, \"bar\": \"baz\" }");
 
 			await firstMessageProcessed;
 			await thirdMessageProcessed;
@@ -218,8 +218,8 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 
 			setup.PublishMessages(
-				"{ id: 1, bar: \"baz\" }",
-				"{ id: 1, bar: \"zab\" }");
+				"{ \"id\": 1, \"bar\": \"baz\" }",
+				"{ \"id\": 1, \"bar\": \"zab\" }");
 
 			var message = (await messageProcessed).IsTrue(m =>
 					m.Id == 1
@@ -240,17 +240,17 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 
 			var firstMessageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			await firstMessageProcessed;
 
 			await setup.VerifyConsumerCalls(mock => mock.BasicAck(1ul));
 
-			setup.PublishMessage("{ id: -1, bar: \"unseen\" }");
+			setup.PublishMessage("{ \"id\": -1, \"bar\": \"unseen\" }");
 
 			var secondMessageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 2);
 
-			setup.PublishMessage("{ id: 2, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 2, \"bar\": \"baz\" }");
 
 			await secondMessageProcessed;
 
@@ -273,7 +273,7 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 			{
 				var firstMessageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 2);
 
-				setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+				setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 				Assert.ThrowsAsync<AssertionException>(async () => await firstMessageProcessed);
 
@@ -298,14 +298,14 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 			var firstMessageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 
 			setup.PublishMessages(
-				"{ id: -1, bar: \"baz\" }",
-				"{ id: 1, bar: \"baz\" }");
+				"{ \"id\": -1, \"bar\": \"baz\" }",
+				"{ \"id\": 1, \"bar\": \"baz\" }");
 
 			await setup.VerifyConsumerCalls(mock => mock.BasicNack(1ul, A<bool>._));
 
 			var secondMessageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 2);
 
-			setup.PublishMessage("{ id: 2, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 2, \"bar\": \"baz\" }");
 
 			await secondMessageProcessed;
 
@@ -337,7 +337,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 
-			setup.PublishMessage("{ id: 2, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 2, \"bar\": \"baz\" }");
 
 			// necessary to ensure we hit the "consumer timeout" message not the "awaiter timeout" message,
 			// just so the error message is consistent.
@@ -408,13 +408,13 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 2);
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			// Wait until after the consumer shuts down.
 			await setup.VerifyConsumerCalls(mock => mock.BasicNack(1ul, true));
 
 			// Does nothing.
-			setup.PublishMessage("{ id: 2, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 2, \"bar\": \"baz\" }");
 
 			try
 			{
@@ -462,7 +462,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 			var firstMessageProcessed = setup.Awaiter.WaitForMessage(m => m.Id == 1);
 			var secondMessageProcessed = setup.Awaiter.WaitForMessage(m => true);
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			await firstMessageProcessed;
 
@@ -495,7 +495,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 
 			var messageProcessed = setup.Awaiter.WaitForMessage(m => true);
 
-			setup.PublishMessage("{ id: 1, bar: \"baz\" }");
+			setup.PublishMessage("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			await messageProcessed;
 

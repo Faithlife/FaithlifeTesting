@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using System.Threading.Channels;
-using Faithlife.Utility;
 
 namespace Faithlife.Testing.RabbitMq
 {
@@ -407,7 +406,7 @@ namespace Faithlife.Testing.RabbitMq
 		/// </summary>
 		private sealed class ConsumerState
 		{
-			public string ConsumerTag { get; } = $"message_picker_{Environment.MachineName}_{Guid.NewGuid().ToLowerNoDashString()}";
+			public string ConsumerTag { get; } = $"message_picker_{Environment.MachineName}_{Guid.NewGuid():N}";
 			public State Current { get; private set; }
 			public Task IsStarted => m_started.Task;
 			public Task IsComplete => m_complete.Task;

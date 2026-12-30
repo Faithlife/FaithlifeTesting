@@ -1,6 +1,7 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
-using Faithlife.WebRequests.Json;
+using System.Text.Json;
 
 namespace Faithlife.Testing.RabbitMq
 {
@@ -51,12 +52,7 @@ namespace Faithlife.Testing.RabbitMq
 					{
 						try
 						{
-							var response = (await new AutoWebServiceRequest<GetQueueResponse>(m_uri)
-							{
-								AdditionalHeaders = s_authorizationHeader,
-							}
-									.GetResponseAsync(cts.Token))
-								.GetExpectedResult(r => r.OK);
+							var response = await GetQueueAsync(cts.Token).ConfigureAwait(false);
 
 							// TODO: The response has some message-processing-rate data we could use to be smart here.
 							if (response.Messages == 0)
@@ -100,9 +96,18 @@ namespace Faithlife.Testing.RabbitMq
 			}
 		}
 
-		private sealed class GetQueueResponse : AutoWebServiceResponse
+		private async Task<QueueDto> GetQueueAsync(CancellationToken cancellationToken)
 		{
-			public QueueDto OK { get; set; }
+			using var request = new HttpRequestMessage(HttpMethod.Get, m_uri);
+			request.Headers.Authorization = s_authorizationHeader;
+
+			using var response = await s_httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+			var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+			if (response.StatusCode != HttpStatusCode.OK)
+				throw new HttpRequestException($"Unexpected status code {(int) response.StatusCode} from {m_uri.AbsoluteUri}: {content}");
+
+			return JsonSerializer.Deserialize<QueueDto>(content, s_jsonOptions)
+				?? throw new HttpRequestException($"Unexpected null response from {m_uri.AbsoluteUri}.");
 		}
 
 		private sealed class QueueDto
@@ -110,7 +115,9 @@ namespace Faithlife.Testing.RabbitMq
 			public int Messages { get; set; }
 		}
 
-		private static readonly WebHeaderCollection s_authorizationHeader = new() { { "Authorization", "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("guest:guest")) } };
+		private static readonly AuthenticationHeaderValue s_authorizationHeader = new("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("guest:guest")));
+		private static readonly HttpClient s_httpClient = new() { Timeout = Timeout.InfiniteTimeSpan };
+		private static readonly JsonSerializerOptions s_jsonOptions = new(JsonSerializerDefaults.Web);
 
 		private readonly string m_queueName;
 		private readonly Uri m_uri;

@@ -15,7 +15,7 @@ namespace Faithlife.Testing.Tests.RabbitMq
 
 			var messagePublished = awaiter.WaitForMessage(m => m.Id == 1);
 
-			messages.TryWrite("{ id: 1, bar: \"baz\" }");
+			messages.TryWrite("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			(await messagePublished).IsTrue(m => m.Bar == "baz");
 		}
@@ -57,7 +57,7 @@ System.InvalidOperationException: This is a test.", expectStackTrace: true)]
 
 			var messagePublished = awaiter.WaitForMessage(m => Throw());
 
-			messages.TryWrite("{ id: 1, bar: \"baz\" }");
+			messages.TryWrite("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			await messagePublished;
 		}
@@ -106,7 +106,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 
 			var messagePublished = awaiter.WaitForMessage(m => m.Id == 1);
 
-			messages.TryWrite("{ id: 2, bar: \"baz\" }");
+			messages.TryWrite("{ \"id\": 2, \"bar\": \"baz\" }");
 
 			(await messagePublished).IsTrue(m => m.Bar == "baz");
 		}
@@ -118,8 +118,8 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 
 			var messagePublished = awaiter.WaitForMessage(m => m.Id == 1);
 
-			messages.TryWrite("{ id: 1, bar: \"baz\" }");
-			messages.TryWrite("{ id: 1, bar: \"baz\" }");
+			messages.TryWrite("{ \"id\": 1, \"bar\": \"baz\" }");
+			messages.TryWrite("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			(await messagePublished).IsTrue(m => m.Bar == "baz");
 		}
@@ -132,7 +132,7 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 			var firstMessagePublished = awaiter.WaitForMessage(m => m.Id == 1);
 			var secondMessagePublished = awaiter.WaitForMessage(m => m.Id == 1);
 
-			messages.TryWrite("{ id: 1, bar: \"baz\" }");
+			messages.TryWrite("{ \"id\": 1, \"bar\": \"baz\" }");
 
 			(await firstMessagePublished).IsTrue(m => m.Bar == "baz");
 			(await secondMessagePublished).IsTrue(m => m.Bar == "baz");
@@ -146,8 +146,8 @@ System.InvalidOperationException: Sequence contains no matching element", expect
 			var firstMessagePublished = awaiter.WaitForMessage(m => m.Id == 1);
 			var secondMessagePublished = awaiter.WaitForMessage(m => m.Id == 2);
 
-			messages.TryWrite("{ id: 1, bar: \"baz\" }");
-			messages.TryWrite("{ id: 2, bar: \"zab\" }");
+			messages.TryWrite("{ \"id\": 1, \"bar\": \"baz\" }");
+			messages.TryWrite("{ \"id\": 2, \"bar\": \"zab\" }");
 
 			(await firstMessagePublished).IsTrue(m => m.Bar == "baz");
 			(await secondMessagePublished).IsTrue(m => m.Bar == "zab");
